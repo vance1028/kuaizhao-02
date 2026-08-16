@@ -49,6 +49,8 @@ func (t *Tree) Drop(path string) bool {
 		return false
 	}
 	copy(t.entries[at:], t.entries[at+1:])
+	t.entries[len(t.entries)-1] = model.Entry{}
+	t.entries = t.entries[:len(t.entries)-1]
 	return true
 }
 
