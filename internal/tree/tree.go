@@ -1,6 +1,10 @@
 // Package tree holds one snapshot: a root, when it was taken, and the entries in it.
 //
 // The entries live in one slice, kept in the order every listing prints them.
+// Taking an entry out means shifting the tail one place towards the front and then
+// shortening the slice by one: the shift alone only overwrites the hole, it leaves
+// the last entry sitting in the slice twice and leaves the count exactly where it
+// was. The shortening is what makes the removal real.
 package tree
 
 import (
@@ -43,12 +47,16 @@ func (t *Tree) Put(e model.Entry) error {
 }
 
 // Drop takes one entry out.
+//
+// The tail is shifted one place towards the front and the slice is then shortened
+// by one, so the entry really is gone and the count really does fall.
 func (t *Tree) Drop(path string) bool {
 	at := t.indexOf(pathx.Norm(path))
 	if at < 0 {
 		return false
 	}
 	copy(t.entries[at:], t.entries[at+1:])
+	t.entries = t.entries[:len(t.entries)-1]
 	return true
 }
 
